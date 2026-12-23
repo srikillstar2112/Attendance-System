@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facial Attendance System</title>
+  <meta name="description" content="A formal, on-device facial attendance register. Enrol members, mark attendance by face, export the log — all in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead__inner">
+      <div class="seal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="9" r="4"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0" stroke-linecap="round"/><circle cx="12" cy="12" r="11"/></svg>
+      </div>
+      <div>
+        <h1>Facial Attendance System</h1>
+        <p class="masthead__sub">On-device biometric register · no data leaves this computer</p>
+      </div>
+      <div class="clock" id="clock">—</div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab is-active" data-tab="attend" role="tab">Mark attendance</button>
+    <button class="tab" data-tab="enroll" role="tab">Enrol member</button>
+    <button class="tab" data-tab="log" role="tab">Register log</button>
+  </nav>
+
+  <main class="container">
+    <div id="modelBanner" class="banner">Loading recognition models… this happens once.</div>
+
+    <!-- MARK ATTENDANCE -->
+    <section class="panel is-active" data-panel="attend">
+      <div class="split">
+        <div class="camera-card">
+          <div class="camera" id="attendCamera">
+            <video id="attendVideo" playsinline muted></video>
+            <canvas id="attendOverlay"></canvas>
+            <div class="camera__off" id="attendOff">
+              <p>Camera is off.</p>
+              <button class="btn btn--primary" id="attendStart">Start camera</button>
+            </div>
+          </div>
+          <p class="hint" id="attendHint">Enrol at least one member first, then start the camera.</p>
+        </div>
+        <aside class="sidecard">
+          <h2>Recognised</h2>
+          <div class="recog" id="recogBox"><span class="recog__idle">Waiting…</span></div>
+          <div class="mini-stats">
+            <div><b id="statEnrolled">0</b><span>enrolled</span></div>
+            <div><b id="statToday">0</b><span>present today</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ENROLL -->
+    <section class="panel" data-panel="enroll">
+      <div class="split">
+        <div class="camera-card">
+          <div class="camera" id="enrollCamera">
+            <video id="enrollVideo" playsinline muted></video>
+            <canvas id="enrollOverlay"></canvas>
+            <div class="camera__off" id="enrollOff">
+              <p>Camera is off.</p>
+              <button class="btn btn--primary" id="enrollStart">Start camera</button>
+            </div>
+          </div>
+        </div>
+        <aside class="sidecard">
+          <h2>New member</h2>
+          <label class="field">Full name
+            <input id="enrollName" class="input" placeholder="e.g. Ananya Rao" />
+          </label>
+          <label class="field">ID / Roll no. (optional)
+            <input id="enrollId" class="input" placeholder="e.g. 2024-DA-017" />
+          </label>
+          <p class="hint">Capture 3–5 samples looking slightly different each time for a reliable match.</p>
+          <div class="capture-row">
+            <button class="btn btn--primary" id="captureBtn" disabled>Capture sample</button>
+            <span class="samples" id="sampleCount">0 samples</span>
+          </div>
+          <button class="btn btn--wide" id="saveMemberBtn" disabled>Save member</button>
+          <p id="enrollMsg" class="msg"></p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LOG -->
+    <section class="panel" data-panel="log">
+      <div class="log-toolbar">
+        <div class="log-filters">
+          <label class="field field--inline">Date
+            <input type="date" id="logDate" class="input" />
+          </label>
+          <input id="logSearch" class="input" placeholder="Search name or ID…" />
+        </div>
+        <div class="log-actions">
+          <button class="btn" id="exportBtn">Export CSV</button>
+          <button class="btn btn--danger-ghost" id="clearLogBtn">Clear log</button>
+        </div>
+      </div>
+      <table class="register">
+        <thead><tr><th>Name</th><th>ID</th><th>Date</th><th>Time</th></tr></thead>
+        <tbody id="logBody"></tbody>
+      </table>
+      <p id="logEmpty" class="empty">No attendance recorded yet.</p>
+
+      <div class="members">
+        <h3>Enrolled members</h3>
+        <ul id="memberList" class="member-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    Facial Attendance System · reworked from the “Advanced Python 2 / Attendance with face” project · all recognition runs locally in your browser
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
